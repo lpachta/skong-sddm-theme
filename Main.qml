@@ -75,28 +75,17 @@ Rectangle {
             x: 700
             y: 600
             spacing: 12
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                color: "black"
-                verticalAlignment: Text.AlignVCenter
-                height: text.implicitHeight
-                width: parent.width
-                text: textConstants.welcomeText.arg(sddm.hostName)
-                wrapMode: Text.WordWrap
-                font.pixelSize: 24
-                elide: Text.ElideRight
-                horizontalAlignment: Text.AlignHCenter
-            }
-
             Column {
                 width: parent.width
                 spacing: 4
+
                 Text {
                     id: lblName
                     width: parent.width
                     text: textConstants.userName
                     font.bold: true
                     font.pixelSize: 12
+                    font.family: "cinzel"
                 }
 
                 TextBox {
