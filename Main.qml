@@ -44,42 +44,222 @@ Rectangle {
         }
     }
 
-    /*
-    Image {
-        id: background
+    Rectangle {
         anchors.fill: parent
-        source: "./background.png"
-        fillMode: Image.PreserveAspectCrop
-    }
-    */
+        color: "transparent"
+        //visible: primaryScreen
 
-    /*
-    Text {
-        id: helloText
-        text: "Hello world!"
-        y: 30
-        anchors.horizontalCenter: page.horizontalCenter
-        font.pointSize: 64
-        font.family: "cinzel"
-        color: "#FFFFFF"
+
+        Clock {
+            id: clock
+            anchors.margins: 24
+            anchors.top: parent.top; anchors.left: parent.left 
+
+            color: "white"
+            timeFont.family: "cinzel"
+            dateFont.family: "cinzel"
+            dateFont.letterSpacing: 4
+        }
+
+
+        Column {
+            id: mainColumn
+            // Rectangle {
+            //     width: parent.width
+            //     height: parent.height
+            //     color: "blue"
+            // }
+            // anchors.left: parent.left
+            // anchors.verticalCenter: parent.verticalCenter
+            // anchors.margins: 400
+            x: 700
+            y: 600
+            spacing: 12
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: "black"
+                verticalAlignment: Text.AlignVCenter
+                height: text.implicitHeight
+                width: parent.width
+                text: textConstants.welcomeText.arg(sddm.hostName)
+                wrapMode: Text.WordWrap
+                font.pixelSize: 24
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            Column {
+                width: parent.width
+                spacing: 4
+                Text {
+                    id: lblName
+                    width: parent.width
+                    text: textConstants.userName
+                    font.bold: true
+                    font.pixelSize: 12
+                }
+
+                TextBox {
+                    id: name
+                    width: parent.width; height: 30
+                    text: userModel.lastUser
+                    font.pixelSize: 14
+
+                    KeyNavigation.backtab: rebootButton; KeyNavigation.tab: password
+
+                    Keys.onPressed: function (event) {
+                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            sddm.login(name.text, password.text, sessionIndex)
+                            event.accepted = true
+                        }
+                    }
+                }
+            }
+
+            Column {
+                width: parent.width
+                spacing : 4
+                Text {
+                    id: lblPassword
+                    width: parent.width
+                    text: textConstants.password
+                    font.bold: true
+                    font.pixelSize: 12
+                }
+
+                PasswordBox {
+                    id: password
+                    width: parent.width; height: 30
+                    font.pixelSize: 14
+
+                    KeyNavigation.backtab: name; KeyNavigation.tab: session
+
+                    Keys.onPressed: function (event) {
+                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            sddm.login(name.text, password.text, sessionIndex)
+                            event.accepted = true
+                        }
+                    }
+                }
+            }
+
+            Row {
+                spacing: 4
+                width: parent.width / 2
+                z: 100
+
+                Column {
+                    z: 100
+                    width: parent.width * 1.3
+                    spacing : 4
+                    anchors.bottom: parent.bottom
+
+                    Text {
+                        id: lblSession
+                        width: parent.width
+                        text: textConstants.session
+                        wrapMode: TextEdit.WordWrap
+                        font.bold: true
+                        font.pixelSize: 12
+                    }
+
+                    ComboBox {
+                        id: session
+                        width: parent.width; height: 30
+                        font.pixelSize: 14
+
+                        arrowIcon: Qt.resolvedUrl("angle-down.png")
+
+                        model: sessionModel
+                        index: sessionModel.lastIndex
+
+                        KeyNavigation.backtab: password; KeyNavigation.tab: layoutBox
+                    }
+                }
+
+                Column {
+                    z: 101
+                    width: parent.width * 0.7
+                    spacing : 4
+                    anchors.bottom: parent.bottom
+
+                    visible: keyboard.enabled && keyboard.layouts.length > 0
+
+                    Text {
+                        id: lblLayout
+                        width: parent.width
+                        text: textConstants.layout
+                        wrapMode: TextEdit.WordWrap
+                        font.bold: true
+                        font.pixelSize: 12
+                    }
+
+                    LayoutBox {
+                        id: layoutBox
+                        width: parent.width; height: 30
+                        font.pixelSize: 14
+
+                        arrowIcon: Qt.resolvedUrl("angle-down.png")
+
+                        KeyNavigation.backtab: session; KeyNavigation.tab: loginButton
+                    }
+                }
+            }
+
+            Column {
+                width: parent.width
+                Text {
+                    id: errorMessage
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: textConstants.prompt
+                    font.pixelSize: 10
+                }
+            }
+
+            Row {
+                spacing: 4
+                anchors.horizontalCenter: parent.horizontalCenter
+                property int btnWidth: Math.max(loginButton.implicitWidth,
+                shutdownButton.implicitWidth,
+                rebootButton.implicitWidth, 80) + 8
+                Button {
+                    id: loginButton
+                    text: textConstants.login
+                    width: parent.btnWidth
+
+                    onClicked: sddm.login(name.text, password.text, sessionIndex)
+
+                    KeyNavigation.backtab: layoutBox; KeyNavigation.tab: shutdownButton
+                }
+
+                Button {
+                    id: shutdownButton
+                    text: textConstants.shutdown
+                    width: parent.btnWidth
+
+                    onClicked: sddm.powerOff()
+
+                    KeyNavigation.backtab: loginButton; KeyNavigation.tab: rebootButton
+                }
+
+                Button {
+                    id: rebootButton
+                    text: textConstants.reboot
+                    width: parent.btnWidth
+
+                    onClicked: sddm.reboot()
+
+                    KeyNavigation.backtab: shutdownButton; KeyNavigation.tab: name
+                }
+            }
+        }
     }
 
-    DropShadow {
-        anchors.fill: helloText
-        radius: 8.0
-        color: "#000000"
-        source: helloText
+    Component.onCompleted: {
+        if (name.text == "")
+        name.focus = true
+        else
+        password.focus = true
     }
-    */
 
-    Clock {
-        id: clock
-        anchors.margins: 24
-        anchors.top: parent.top; anchors.left: parent.left 
-
-        color: "white"
-        timeFont.family: "cinzel"
-        dateFont.family: "cinzel"
-        dateFont.letterSpacing: 4
-    }
 }
