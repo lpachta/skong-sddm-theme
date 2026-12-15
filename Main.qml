@@ -32,13 +32,26 @@ Rectangle {
         }
     }
 
+    Background {
+        anchors.fill: parent
+        source: Qt.resolvedUrl(config.background)
+        fillMode: Image.PreserveAspectCrop
+        onStatusChanged: {
+            var defaultBackground = Qt.resolvedUrl(config.defaultBackground)
+            if (status == Image.Error && source != defaultBackground) {
+                source = defaultBackground
+            }
+        }
+    }
 
+    /*
     Image {
         id: background
         anchors.fill: parent
         source: "./background.png"
         fillMode: Image.PreserveAspectCrop
     }
+    */
 
     /*
     Text {
