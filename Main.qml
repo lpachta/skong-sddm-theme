@@ -53,7 +53,7 @@ Rectangle {
         Clock {
             id: clock
             anchors.margins: 24
-            anchors.top: parent.top; anchors.left: parent.left 
+            anchors.top: parent.top; anchors.left: parent.left
 
             color: "white"
             timeFont.family: "cinzel"
@@ -61,194 +61,112 @@ Rectangle {
             dateFont.letterSpacing: 4
         }
 
+        Row {
+            id: bottom_row
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 48
 
-        Column {
-            id: mainColumn
             // Rectangle {
+            //     color: "blue"
             //     width: parent.width
             //     height: parent.height
-            //     color: "blue"
             // }
-            // anchors.left: parent.left
-            // anchors.verticalCenter: parent.verticalCenter
-            // anchors.margins: 400
-            x: 700
-            y: 600
-            spacing: 12
-            Column {
-                width: parent.width
-                spacing: 4
-
-                Text {
-                    id: lblName
-                    width: parent.width
-                    text: textConstants.userName
-                    font.bold: true
-                    font.pixelSize: 12
-                    font.family: "cinzel"
-                }
-
-                TextBox {
-                    id: name
-                    width: parent.width; height: 30
-                    text: userModel.lastUser
-                    font.pixelSize: 14
-
-                    KeyNavigation.backtab: rebootButton; KeyNavigation.tab: password
-
-                    Keys.onPressed: function (event) {
-                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                            sddm.login(name.text, password.text, sessionIndex)
-                            event.accepted = true
-                        }
-                    }
-                }
-            }
-
-            Column {
-                width: parent.width
-                spacing : 4
-                Text {
-                    id: lblPassword
-                    width: parent.width
-                    text: textConstants.password
-                    font.bold: true
-                    font.pixelSize: 12
-                }
-
-                PasswordBox {
-                    id: password
-                    width: parent.width; height: 30
-                    font.pixelSize: 14
-
-                    KeyNavigation.backtab: name; KeyNavigation.tab: session
-
-                    Keys.onPressed: function (event) {
-                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                            sddm.login(name.text, password.text, sessionIndex)
-                            event.accepted = true
-                        }
-                    }
-                }
-            }
 
             Row {
-                spacing: 4
-                width: parent.width / 2
-                z: 100
+                id: userPicker
+                spacing: 8
 
-                Column {
-                    z: 100
-                    width: parent.width * 1.3
-                    spacing : 4
-                    anchors.bottom: parent.bottom
+                // Debug: set to true to use mock data, false to use the real SDDM userModel.
+                readonly property bool debugUsers: true
+                readonly property var  mockUsers: ["alice", "bob", "charlie"]
 
-                    Text {
-                        id: lblSession
-                        width: parent.width
-                        text: textConstants.session
-                        wrapMode: TextEdit.WordWrap
-                        font.bold: true
-                        font.pixelSize: 12
-                    }
+                property int    idx: debugUsers ? 0 : Math.max(0, userModel.lastIndex)
+                property string selectedUser: ""
 
-                    ComboBox {
-                        id: session
-                        width: parent.width; height: 30
-                        font.pixelSize: 14
-
-                        arrowIcon: Qt.resolvedUrl("angle-down.png")
-
-                        model: sessionModel
-                        index: sessionModel.lastIndex
-
-                        KeyNavigation.backtab: password; KeyNavigation.tab: layoutBox
-                    }
-                }
-
-                Column {
-                    z: 101
-                    width: parent.width * 0.7
-                    spacing : 4
-                    anchors.bottom: parent.bottom
-
-                    visible: keyboard.enabled && keyboard.layouts.length > 0
-
-                    Text {
-                        id: lblLayout
-                        width: parent.width
-                        text: textConstants.layout
-                        wrapMode: TextEdit.WordWrap
-                        font.bold: true
-                        font.pixelSize: 12
-                    }
-
-                    LayoutBox {
-                        id: layoutBox
-                        width: parent.width; height: 30
-                        font.pixelSize: 14
-
-                        arrowIcon: Qt.resolvedUrl("angle-down.png")
-
-                        KeyNavigation.backtab: session; KeyNavigation.tab: loginButton
-                    }
-                }
-            }
-
-            Column {
-                width: parent.width
-                Text {
-                    id: errorMessage
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: textConstants.prompt
-                    font.pixelSize: 10
-                }
-            }
-
-            Row {
-                spacing: 4
                 anchors.horizontalCenter: parent.horizontalCenter
-                property int btnWidth: Math.max(loginButton.implicitWidth,
-                shutdownButton.implicitWidth,
-                rebootButton.implicitWidth, 80) + 8
-                Button {
-                    id: loginButton
-                    text: textConstants.login
-                    width: parent.btnWidth
+                anchors.verticalCenter: parent.verticalCenter
 
-                    onClicked: sddm.login(name.text, password.text, sessionIndex)
-
-                    KeyNavigation.backtab: layoutBox; KeyNavigation.tab: shutdownButton
+                function userCount() {
+                    return debugUsers ? mockUsers.length : userModel.count
                 }
 
-                Button {
-                    id: shutdownButton
-                    text: textConstants.shutdown
-                    width: parent.btnWidth
-
-                    onClicked: sddm.powerOff()
-
-                    KeyNavigation.backtab: loginButton; KeyNavigation.tab: rebootButton
+                function userAt(i) {
+                    if (debugUsers)
+                        return mockUsers[i] || ""
+                    // "name" role is Qt.UserRole + 1 (257) in SDDM's UserModel
+                    return userModel.data(userModel.index(i, 0), 257) || ""
                 }
 
-                Button {
-                    id: rebootButton
-                    text: textConstants.reboot
-                    width: parent.btnWidth
+                function refresh() {
+                    selectedUser = userCount() > 0 ? userAt(idx) : ""
+                }
 
-                    onClicked: sddm.reboot()
+                Component.onCompleted: refresh()
+                onIdxChanged: refresh()
 
-                    KeyNavigation.backtab: shutdownButton; KeyNavigation.tab: name
+                Image {
+                    source: Qt.resolvedUrl("assets/left_arrow.png")
+                    width: 24; height: 24
+                    fillMode: Image.PreserveAspectFit
+                    opacity: leftArea.pressed ? 0.5 : 1.0
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    MouseArea {
+                        id: leftArea
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var n = userPicker.userCount()
+                            if (n > 0) userPicker.idx = (userPicker.idx - 1 + n) % n
+                        }
+                    }
+                }
+
+                Text {
+                    text: userPicker.selectedUser
+                    font.pixelSize: 24
+                    color: "white"
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.family: "cinzel"
+                    opacity: textArea.pressed ? 0.5 : 1.0
+
+                    MouseArea {
+                        id: textArea
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var n = userPicker.userCount()
+                            if (n > 0) userPicker.idx = (userPicker.idx + 1) % n
+                        }
+                    }
+                }
+
+                Image {
+                    source: Qt.resolvedUrl("assets/right_arrow.png")
+                    width: 24; height: 24
+                    fillMode: Image.PreserveAspectFit
+                    opacity: rightArea.pressed ? 0.5 : 1.0
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    MouseArea {
+                        id: rightArea
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var n = userPicker.userCount()
+                            if (n > 0) userPicker.idx = (userPicker.idx + 1) % n
+                        }
+                    }
                 }
             }
         }
-    }
 
-    Component.onCompleted: {
-        if (name.text == "")
-        name.focus = true
-        else
-        password.focus = true
+        Component.onCompleted: {
+            if (name.text == "")
+            name.focus = true
+            else
+            password.focus = true
+        }
     }
-
 }
