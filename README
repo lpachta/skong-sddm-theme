@@ -1,29 +1,67 @@
-This theme is part of the Simple Desktop Display Manager distribution. This theme is based QtQuick2.
+# skong
 
-chevron icons are extracted from Font Awesome by Dave Gandy - http://fortawesome.github.com/Font-Awesome.
+A minimalistic [Hollow Knight: Silksong](https://www.teamcherry.com.au/silksong) login theme for [SDDM](https://github.com/sddm/sddm), written in QML with Qt 6 (Theme API 2.0).
 
-rectangle.png is from KDM ariya theme.
+![skong login screen](skong.png)
 
-The wallpaper was taken from here:
-  http://interfacelift.com/wallpaper/details/3170/baros_maldives.html
-It was made by Dan Grady.
+## Features
 
-GeosansLight font is downloaded from here:
-	http://www.dafont.com/geo-sans-light.font
-It was made by Manfred Klein, http://manfred-klein.ina-mar.com/.
+- Full-screen wallpaper with SDDM's default background as a fallback
+- Transparent, centered password field with a soft drop shadow
+- User picker in the bottom bar with previous/next chevrons, backed by SDDM's user model
+- Clock and login status messages
 
-QML files contain license headers.
+## Requirements
 
-warning.png is public domain: http://rationalwiki.org/wiki/File:Warning_icon_orange.svg
+- SDDM built with Qt 6 (`sddm-greeter-qt6`)
+- `Qt5Compat.GraphicalEffects` (used for the password field's drop shadow)
+- `SddmComponents 2.0` (provided by SDDM)
+- The `cinzel` font, used for the clock and user name (falls back to the system font if absent)
 
-~~~
+## Installation
 
-background.png
+Install the theme into SDDM's default theme directory:
 
-Nalaguriadhoo (Sun Island) view towards the South onto the waterbungalows
+```sh
+sudo mkdir -p /usr/share/sddm/themes/skong
+sudo cp -R . /usr/share/sddm/themes/skong
+```
 
-Copyright (C) 2012 Dr. Peter Schmidt
+Then select it in `/etc/sddm.conf` (or a drop-in in `/etc/sddm.conf.d/`):
 
-Source: https://commons.wikimedia.org/wiki/File:Nalaguraidhoo_Wasserbungalows.JPG
-License: Creative Commons Attribution-Share Alike 3.0 Unported
-License-URL: https://creativecommons.org/licenses/by-sa/3.0/deed.en
+```ini
+[Theme]
+Current=skong
+```
+
+If SDDM is configured with a different `ThemeDir`, install the theme there instead. System Settings → Login Screen can also be used to pick the theme on KDE Plasma.
+
+## Configuration
+
+`theme.conf` sets the background image, relative to the theme directory:
+
+```ini
+[General]
+background=assets/background.png
+```
+
+A background configured through SDDM's own settings takes precedence.
+
+## Development
+
+Preview the greeter without logging out:
+
+```sh
+make test
+```
+
+This runs `sddm-greeter-qt6 --test-mode --theme .`.
+
+In `Main.qml`, the `userPicker.debugUsers` flag switches the picker to mock users, which is handy when testing outside a real SDDM session.
+
+## Credits and license
+
+- Theme code: © 2026 Lukáš Pachta, licensed under [CC BY-SA 3.0](LICENSE).
+- Hollow Knight: Silksong and its artwork are © Team Cherry. This is an unofficial fan theme and is not affiliated with Team Cherry.
+- `assets/left_arrow.png` and `assets/right_arrow.png` are chevron icons extracted from [Font Awesome](https://fortawesome.github.com/Font-Awesome) by Dave Gandy.
+- The clock and user name use [Cinzel](https://fonts.google.com/specimen/Cinzel), which is not bundled with the theme.
