@@ -1,6 +1,6 @@
 # skong
 
-A minimalistic [Hollow Knight: Silksong](https://www.teamcherry.com.au/silksong) login theme for [SDDM](https://github.com/sddm/sddm), written in QML with Qt 6 (Theme API 2.0).
+A minimalistic [Hollow Knight: Silksong](https://www.teamcherry.com.au/) login theme for [SDDM](https://github.com/sddm/sddm), written in QML with Qt 6 (Theme API 2.0).
 
 ![skong login screen](skong.png)
 
