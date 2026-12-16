@@ -6,6 +6,8 @@ Rectangle {
     id: container
     width: 640
     height: 480
+    focus: true
+    Keys.forwardTo: [password]
 
     LayoutMirroring.enabled: Qt.locale().textDirection == Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
@@ -47,8 +49,58 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         color: "transparent"
+
         //visible: primaryScreen
 
+
+        Rectangle {
+            id: passwordBox
+            anchors.centerIn: parent   // centers it on screen
+            //anchors.horizontalCenterOffset: -400
+            width: parent.width
+            height: 100
+            color: "transparent"       // transparent background
+            border.color: "#80ffffff"  // optional outline; use border.width: 0 for none
+            border.width: 0
+            radius: 4
+
+            TextInput {
+                id: password
+                anchors.fill: parent
+                anchors.margins: 10
+                color: "white"
+                font.pixelSize: 64
+                echoMode: TextInput.Password
+                passwordCharacter: "•"
+                verticalAlignment: TextInput.AlignVCenter
+                horizontalAlignment: TextInput.AlignHCenter
+                clip: true
+                focus: true
+
+                onAccepted: sddm.login(userPicker.selectedUser, password.text, sessionIndex)
+
+                layer.enabled: true
+                layer.effect: DropShadow {
+                    horizontalOffset: 0
+                    verticalOffset: 0
+                    radius: 16
+                    samples: 17          // keep >= 1 + radius*2
+                    color: "#99000000"   // semi-transparent black
+                }
+            }
+        }
+
+        Text {
+            id: errorMessage
+            anchors.top: passwordBox.bottom
+            anchors.topMargin: 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: passwordBox.width
+            color: "red"
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+        }
 
         Clock {
             id: clock
@@ -67,18 +119,12 @@ Rectangle {
             width: parent.width
             height: 48
 
-            // Rectangle {
-            //     color: "blue"
-            //     width: parent.width
-            //     height: parent.height
-            // }
-
             Row {
                 id: userPicker
                 spacing: 8
 
                 // Debug: set to true to use mock data, false to use the real SDDM userModel.
-                readonly property bool debugUsers: true
+                readonly property bool debugUsers: false
                 readonly property var  mockUsers: ["alice", "bob", "charlie"]
 
                 property int    idx: debugUsers ? 0 : Math.max(0, userModel.lastIndex)
