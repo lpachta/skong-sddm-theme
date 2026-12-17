@@ -75,7 +75,7 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: 10
                 color: "white"
-                font.family: "cinzel"
+                font.family: container.displayFont
                 font.pixelSize: 128
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
@@ -311,7 +311,7 @@ Rectangle {
                 color: "white"
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
-                font.family: "cinzel"
+                font.family: container.displayFont
                 font.letterSpacing: 4
                 anchors.margins: 32
 
