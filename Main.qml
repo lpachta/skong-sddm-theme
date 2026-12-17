@@ -104,8 +104,10 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: passwordBox.width
             color: "red"
+            font.family: cinzel
             font.pixelSize: 12
             wrapMode: Text.WordWrap
+            font.weight: 900
             horizontalAlignment: Text.AlignHCenter
         }
 
