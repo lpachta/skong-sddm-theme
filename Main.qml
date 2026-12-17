@@ -13,6 +13,12 @@ Rectangle {
     LayoutMirroring.childrenInherit: true
 
     property int sessionIndex: session.index
+    readonly property string displayFont: cinzelFont.status === FontLoader.Ready ? cinzelFont.name : "cinzel"
+
+    FontLoader {
+        id: cinzelFont
+        source: Qt.resolvedUrl("assets/fonts/Cinzel-Regular.ttf")
+    }
 
     TextConstants { id: textConstants }
 
@@ -108,8 +114,8 @@ Rectangle {
             anchors.top: parent.top; anchors.left: parent.left
 
             color: "white"
-            timeFont.family: "cinzel"
-            dateFont.family: "cinzel"
+            timeFont.family: container.displayFont
+            dateFont.family: container.displayFont
             dateFont.letterSpacing: 4
         }
 
@@ -174,7 +180,7 @@ Rectangle {
                     font.pixelSize: 24
                     color: "white"
                     anchors.verticalCenter: parent.verticalCenter
-                    font.family: "cinzel"
+                    font.family: container.displayFont
                     opacity: textArea.pressed ? 0.5 : 1.0
 
                     MouseArea {

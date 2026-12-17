@@ -16,7 +16,7 @@ A minimalistic [Hollow Knight: Silksong](https://www.teamcherry.com.au/) login t
 - SDDM built with Qt 6 (`sddm-greeter-qt6`)
 - `Qt5Compat.GraphicalEffects` (used for the password field's drop shadow)
 - `SddmComponents 2.0` (provided by SDDM)
-- The `cinzel` font, used for the clock and user name (falls back to the system font if absent)
+- The [Cinzel](https://fonts.google.com/specimen/Cinzel) font (Regular) is bundled in `assets/fonts/` and loaded by the theme, so no system font installation is required
 
 ## Installation
 
@@ -64,4 +64,4 @@ In `Main.qml`, the `userPicker.debugUsers` flag switches the picker to mock user
 - Theme code: © 2026 Lukáš Pachta, licensed under [CC BY-SA 3.0](LICENSE).
 - Hollow Knight: Silksong and its artwork are © Team Cherry. This is an unofficial fan theme and is not affiliated with Team Cherry.
 - `assets/left_arrow.png` and `assets/right_arrow.png` are chevron icons extracted from [Font Awesome](https://fortawesome.github.com/Font-Awesome) by Dave Gandy.
-- The clock and user name use [Cinzel](https://fonts.google.com/specimen/Cinzel), which is not bundled with the theme.
+- The clock and user name use [Cinzel](https://fonts.google.com/specimen/Cinzel) (SIL Open Font License, see `assets/fonts/OFL.txt`), bundled with the theme.
