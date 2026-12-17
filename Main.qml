@@ -13,11 +13,16 @@ Rectangle {
     LayoutMirroring.childrenInherit: true
 
     property int sessionIndex: sessionPicker.selectedSessionIndex
-    readonly property string displayFont: cinzelFont.status === FontLoader.Ready ? cinzelFont.name : "cinzel"
+    readonly property string displayFont: cinzelRegular.status === FontLoader.Ready ? cinzelRegular.name : "cinzel"
 
     FontLoader {
-        id: cinzelFont
+        id: cinzelRegular
         source: Qt.resolvedUrl("assets/fonts/Cinzel-Regular.ttf")
+    }
+
+    FontLoader {
+        id: cinzelSemiBold
+        source: Qt.resolvedUrl("assets/fonts/Cinzel-SemiBold.ttf")
     }
 
     TextConstants { id: textConstants }
@@ -56,17 +61,13 @@ Rectangle {
         anchors.fill: parent
         color: "transparent"
 
-        //visible: primaryScreen
-
-
         Rectangle {
             id: passwordBox
-            anchors.centerIn: parent   // centers it on screen
-            //anchors.horizontalCenterOffset: -400
+            anchors.centerIn: parent
             width: parent.width
             height: 200
-            color: "transparent"       // transparent background
-            border.color: "#80ffffff"  // optional outline; use border.width: 0 for none
+            color: "transparent"
+            border.color: "#80ffffff"
             border.width: 0
             radius: 4
 
@@ -104,7 +105,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: passwordBox.width
             color: "red"
-            font.family: cinzel
+            font.family: container.displayFont
             font.pixelSize: 12
             wrapMode: Text.WordWrap
             font.weight: 900
@@ -112,7 +113,6 @@ Rectangle {
         }
 
         Clock {
-            id: clock
             anchors.margins: 24
             anchors.top: parent.top; anchors.left: parent.left
 
@@ -123,7 +123,6 @@ Rectangle {
         }
 
         Item {
-            id: bottom_row
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right

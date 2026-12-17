@@ -16,7 +16,7 @@ A minimalistic [Hollow Knight: Silksong](https://www.teamcherry.com.au/) login t
 - SDDM built with Qt 6 (`sddm-greeter-qt6`)
 - `Qt5Compat.GraphicalEffects` (used for the password field's drop shadow)
 - `SddmComponents 2.0` (provided by SDDM)
-- The [Cinzel](https://fonts.google.com/specimen/Cinzel) font (Regular) is bundled in `assets/fonts/` and loaded by the theme, so no system font installation is required
+- The [Cinzel](https://fonts.google.com/specimen/Cinzel) font (Regular and SemiBold) is bundled in `assets/fonts/` and loaded by the theme, so no system font installation is required
 
 ## Installation
 
