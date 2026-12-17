@@ -66,4 +66,4 @@ In `Main.qml`, the `userPicker.debugUsers` flag switches the picker to mock user
 - Theme code: © 2026 Lukáš Pachta, licensed under [CC BY-SA 3.0](LICENSE).
 - Hollow Knight: Silksong and its artwork are © Team Cherry. This is an unofficial fan theme and is not affiliated with Team Cherry.
 - `assets/left_arrow.png` and `assets/right_arrow.png` are chevron icons extracted from [Font Awesome](https://fortawesome.github.com/Font-Awesome) by Dave Gandy.
-- The clock and user name use [Cinzel](https://fonts.google.com/specimen/Cinzel) (SIL Open Font License, see `assets/fonts/OFL.txt`), bundled with the theme.
+- The UI uses [Cinzel](https://fonts.google.com/specimen/Cinzel) (Regular and SemiBold, SIL Open Font License, see `assets/fonts/OFL.txt`), bundled with the theme.
