@@ -12,7 +12,7 @@ Rectangle {
     LayoutMirroring.enabled: Qt.locale().textDirection == Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
-    property int sessionIndex: session.index
+    property int sessionIndex: sessionPicker.selectedSessionIndex
     readonly property string displayFont: cinzelFont.status === FontLoader.Ready ? cinzelFont.name : "cinzel"
 
     FontLoader {
@@ -64,7 +64,7 @@ Rectangle {
             anchors.centerIn: parent   // centers it on screen
             //anchors.horizontalCenterOffset: -400
             width: parent.width
-            height: 100
+            height: 200
             color: "transparent"       // transparent background
             border.color: "#80ffffff"  // optional outline; use border.width: 0 for none
             border.width: 0
@@ -75,7 +75,8 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: 10
                 color: "white"
-                font.pixelSize: 64
+                font.family: "cinzel"
+                font.pixelSize: 128
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
                 verticalAlignment: TextInput.AlignVCenter
@@ -119,11 +120,102 @@ Rectangle {
             dateFont.letterSpacing: 4
         }
 
-        Row {
+        Item {
             id: bottom_row
             anchors.bottom: parent.bottom
-            width: parent.width
+            anchors.left: parent.left
+            anchors.right: parent.right
             height: 48
+
+            Row {
+                id: sessionPicker
+                spacing: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 32
+                anchors.verticalCenter: parent.verticalCenter
+
+                // Debug: set to true to use mock data, false to use the real SDDM sessionModel.
+                readonly property bool debugSessions: false
+                readonly property var  mockSessions: ["Plasma", "Hyprland", "GNOME"]
+
+                property int    idx: debugSessions ? 0 : Math.max(0, sessionModel.lastIndex)
+                property string selectedSession: ""
+                property int    selectedSessionIndex: idx
+
+                function sessionCount() {
+                    return debugSessions ? mockSessions.length : sessionModel.count
+                }
+
+                function sessionAt(i) {
+                    if (debugSessions)
+                        return mockSessions[i] || ""
+                    // "name" role is Qt.UserRole + 4 (260) in SDDM's SessionModel
+                    return sessionModel.data(sessionModel.index(i, 0), 260) || ""
+                }
+
+                function refresh() {
+                    selectedSession = sessionCount() > 0 ? sessionAt(idx) : ""
+                    selectedSessionIndex = idx
+                }
+
+                Component.onCompleted: refresh()
+                onIdxChanged: refresh()
+
+                Image {
+                    source: Qt.resolvedUrl("assets/left_arrow.png")
+                    width: 24; height: 24
+                    fillMode: Image.PreserveAspectFit
+                    opacity: sessionLeftArea.pressed ? 0.5 : 1.0
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    MouseArea {
+                        id: sessionLeftArea
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var n = sessionPicker.sessionCount()
+                            if (n > 0) sessionPicker.idx = (sessionPicker.idx - 1 + n) % n
+                        }
+                    }
+                }
+
+                Text {
+                    text: sessionPicker.selectedSession
+                    font.pixelSize: 24
+                    color: "white"
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.family: container.displayFont
+                    opacity: sessionTextArea.pressed ? 0.5 : 1.0
+
+                    MouseArea {
+                        id: sessionTextArea
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var n = sessionPicker.sessionCount()
+                            if (n > 0) sessionPicker.idx = (sessionPicker.idx + 1) % n
+                        }
+                    }
+                }
+
+                Image {
+                    source: Qt.resolvedUrl("assets/right_arrow.png")
+                    width: 24; height: 24
+                    fillMode: Image.PreserveAspectFit
+                    opacity: sessionRightArea.pressed ? 0.5 : 1.0
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    MouseArea {
+                        id: sessionRightArea
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var n = sessionPicker.sessionCount()
+                            if (n > 0) sessionPicker.idx = (sessionPicker.idx + 1) % n
+                        }
+                    }
+                }
+            }
 
             Row {
                 id: userPicker
@@ -212,12 +304,31 @@ Rectangle {
                     }
                 }
             }
+            Text {
+                text: "EXIT"
+                font.weight: 600
+                font.pixelSize: 24
+                color: "white"
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                font.family: "cinzel"
+                font.letterSpacing: 4
+                anchors.margins: 32
+
+                opacity: shutdownArea.pressed ? 0.5 : 1.0
+
+                MouseArea {
+                    id: shutdownArea
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        sddm.powerOff()
+                    }
+                }
+            }
         }
 
         Component.onCompleted: {
-            if (name.text == "")
-            name.focus = true
-            else
             password.focus = true
         }
     }

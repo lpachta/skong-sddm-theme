@@ -23,9 +23,11 @@ A minimalistic [Hollow Knight: Silksong](https://www.teamcherry.com.au/) login t
 Install the theme into SDDM's default theme directory:
 
 ```sh
-sudo mkdir -p /usr/share/sddm/themes/skong
-sudo cp -R . /usr/share/sddm/themes/skong
+sudo make install
 ```
+
+For a custom `ThemeDir`, override `THEME_DIR`, e.g. `sudo make install THEME_DIR=/path/to/themes/skong`.
+`DESTDIR` is also supported for staged installs. To remove an installed theme, use `sudo make uninstall` (or the same `THEME_DIR`/`DESTDIR` overrides).
 
 Then select it in `/etc/sddm.conf` (or a drop-in in `/etc/sddm.conf.d/`):
 
